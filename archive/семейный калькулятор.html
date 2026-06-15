@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Профессиональный калькулятор семейного бюджета</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+:root{
+    --primary:#2563eb;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --bg:#f4f7fb;
+    --card:#ffffff;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:var(--bg);
+    padding:30px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    color:#1e293b;
+    margin-bottom:10px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+.input-group{
+    display:flex;
+    flex-direction:column;
+}
+
+label{
+    margin-bottom:5px;
+    font-weight:600;
+}
+
+input{
+    padding:12px;
+    border:1px solid #dbe4ee;
+    border-radius:10px;
+    font-size:15px;
+}
+
+button{
+    border:none;
+    padding:14px 20px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:600;
+}
+
+.calculate{
+    background:var(--primary);
+    color:white;
+}
+
+.excel{
+    background:#15803d;
+    color:white;
+}
+
+.pdf{
+    background:#dc2626;
+    color:white;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.summary{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+
+.summary-card{
+    background:#f8fafc;
+    border-radius:15px;
+    padding:20px;
+}
+
+.summary-title{
+    color:#64748b;
+}
+
+.summary-value{
+    font-size:28px;
+    font-weight:700;
+    margin-top:10px;
+}
+
+.positive{
+    color:var(--success);
+}
+
+.negative{
+    color:var(--danger);
+}
+
+canvas{
+    max-height:450px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th,
+table td{
+    border:1px solid #e2e8f0;
+    padding:10px;
+    text-align:center;
+}
+
+table th{
+    background:#eff6ff;
+}
+
+@media(max-width:768px){
+
+    body{
+        padding:15px;
+    }
+
+    .buttons{
+        flex-direction:column;
+    }
+
+    button{
+        width:100%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>💳 Семейный бюджет PRO</h1>
+<p>Планирование финансов и прогноз накоплений</p>
+</div>
+
+<div class="card">
+
+<h2>Доходы</h2>
+<br>
+
+<div class="grid">
+
+<div class="input-group">
+<label>Зарплата №1</label>
+<input type="number" id="salary1">
+</div>
+
+<div class="input-group">
+<label>Зарплата №2</label>
+<input type="number" id="salary2">
+</div>
+
+<div class="input-group">
+<label>Дополнительный доход</label>
+<input type="number" id="extra">
+</div>
+
+<div class="input-group">
+<label>Пассивный доход</label>
+<input type="number" id="passive">
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Расходы</h2>
+<br>
+
+<div class="grid">
+
+<div class="input-group">
+<label>Жильё</label>
+<input type="number" id="housing">
+</div>
+
+<div class="input-group">
+<label>Продукты</label>
+<input type="number" id="food">
+</div>
+
+<div class="input-group">
+<label>Транспорт</label>
+<input type="number" id="transport">
+</div>
+
+<div class="input-group">
+<label>Коммунальные</label>
+<input type="number" id="utilities">
+</div>
+
+<div class="input-group">
+<label>Кредиты</label>
+<input type="number" id="loans">
+</div>
+
+<div class="input-group">
+<label>Развлечения</label>
+<input type="number" id="fun">
+</div>
+
+<div class="input-group">
+<label>Образование</label>
+<input type="number" id="education">
+</div>
+
+<div class="input-group">
+<label>Прочее</label>
+<input type="number" id="other">
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="buttons">
+
+<button class="calculate" onclick="calculateBudget()">
+Рассчитать бюджет
+</button>
+
+<button class="excel" onclick="exportCSV()">
+Экспорт Excel
+</button>
+
+<button class="pdf" onclick="exportPDF()">
+Экспорт PDF
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="summary">
+
+<div class="summary-card">
+<div class="summary-title">Общий доход</div>
+<div id="incomeResult" class="summary-value positive">0 ₽</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-title">Общие расходы</div>
+<div id="expenseResult" class="summary-value negative">0 ₽</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-title">Остаток</div>
+<div id="balanceResult" class="summary-value">0 ₽</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-title">Накопления за год</div>
+<div id="yearSavings" class="summary-value positive">0 ₽</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+<h2>Структура расходов</h2>
+<br>
+<canvas id="expenseChart"></canvas>
+</div>
+
+<div class="card">
+<h2>План накоплений на 12 месяцев</h2>
+
+<table id="forecastTable">
+<thead>
+<tr>
+<th>Месяц</th>
+<th>Накопления</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let chart;
+
+/* ---------------------------
+Автосохранение
+---------------------------- */
+
+const fields=document.querySelectorAll("input");
+
+fields.forEach(field=>{
+
+field.addEventListener("input",()=>{
+
+localStorage.setItem(field.id,field.value);
+
+});
+
+});
+
+/* ---------------------------
+Загрузка данных
+---------------------------- */
+
+window.onload=()=>{
+
+fields.forEach(field=>{
+
+field.value=localStorage.getItem(field.id)||"";
+
+});
+
+calculateBudget();
+
+};
+
+/* ---------------------------
+Формат денег
+---------------------------- */
+
+function money(value){
+
+return value.toLocaleString("ru-RU")+" ₽";
+
+}
+
+/* ---------------------------
+Расчет бюджета
+---------------------------- */
+
+function calculateBudget(){
+
+let income=
+Number(salary1.value||0)+
+Number(salary2.value||0)+
+Number(extra.value||0)+
+Number(passive.value||0);
+
+let expenses={
+"Жильё":Number(housing.value||0),
+"Продукты":Number(food.value||0),
+"Транспорт":Number(transport.value||0),
+"Коммунальные":Number(utilities.value||0),
+"Кредиты":Number(loans.value||0),
+"Развлечения":Number(fun.value||0),
+"Образование":Number(education.value||0),
+"Прочее":Number(other.value||0)
+};
+
+let totalExpenses=
+Object.values(expenses).reduce((a,b)=>a+b,0);
+
+let balance=
+income-totalExpenses;
+
+let yearly=
+balance*12;
+
+incomeResult.innerHTML=money(income);
+expenseResult.innerHTML=money(totalExpenses);
+balanceResult.innerHTML=money(balance);
+yearSavings.innerHTML=money(yearly);
+
+if(balance>=0){
+balanceResult.className="summary-value positive";
+}else{
+balanceResult.className="summary-value negative";
+}
+
+drawChart(expenses);
+
+buildForecast(balance);
+
+}
+
+/* ---------------------------
+Диаграмма
+---------------------------- */
+
+function drawChart(data){
+
+let ctx=document.getElementById("expenseChart");
+
+if(chart){
+chart.destroy();
+}
+
+chart=new Chart(ctx,{
+type:"pie",
+data:{
+labels:Object.keys(data),
+datasets:[{
+data:Object.values(data)
+}]
+},
+options:{
+responsive:true,
+plugins:{
+legend:{
+position:"bottom"
+}
+}
+}
+});
+
+}
+
+/* ---------------------------
+Таблица прогноза
+---------------------------- */
+
+function buildForecast(monthlyBalance){
+
+let body=
+document.querySelector("#forecastTable tbody");
+
+body.innerHTML="";
+
+let total=0;
+
+for(let i=1;i<=12;i++){
+
+total+=monthlyBalance;
+
+body.innerHTML+=`
+<tr>
+<td>${i}</td>
+<td>${money(total)}</td>
+</tr>
+`;
+
+}
+
+}
+
+/* ---------------------------
+CSV
+---------------------------- */
+
+function exportCSV(){
+
+let income=incomeResult.innerText;
+let expenses=expenseResult.innerText;
+let balance=balanceResult.innerText;
+
+let csv=
+`Показатель;Значение
+Доход;${income}
+Расходы;${expenses}
+Остаток;${balance}`;
+
+let blob=
+new Blob([csv],{type:'text/csv'});
+
+let a=
+document.createElement("a");
+
+a.href=
+URL.createObjectURL(blob);
+
+a.download=
+"family_budget.csv";
+
+a.click();
+
+}
+
+/* ---------------------------
+PDF
+---------------------------- */
+
+async function exportPDF(){
+
+const { jsPDF } = window.jspdf;
+
+const doc = new jsPDF();
+
+doc.setFontSize(20);
+
+doc.text(
+"Family Budget Report",
+20,
+20
+);
+
+doc.setFontSize(12);
+
+doc.text(
+"Income: "+incomeResult.innerText,
+20,
+50
+);
+
+doc.text(
+"Expenses: "+expenseResult.innerText,
+20,
+70
+);
+
+doc.text(
+"Balance: "+balanceResult.innerText,
+20,
+90
+);
+
+doc.text(
+"Year Forecast: "+yearSavings.innerText,
+20,
+110
+);
+
+doc.save("family_budget.pdf");
+
+}
+
+</script>
+
+</body>
+</html>

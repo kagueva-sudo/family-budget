@@ -1,0 +1,47 @@
+/* ==========================================
+   ЦВЕТОВЫЕ ПЕРЕМЕННЫЕ — СВЕТЛАЯ ТЕМА
+========================================== */
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --bg-page: #f4f7fb;
+    --bg-card: #ffffff;
+    --bg-summary: #f8fafc;
+    --bg-input: #ffffff;
+    --bg-table-head: #eff6ff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --text-label: #334155;
+    --border-input: #dbe4ee;
+    --border-table: #e2e8f0;
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.08);
+    --toggle-bg: #ffffff;
+    --toggle-border: #cbd5e1;
+    --toggle-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================
+   ЦВЕТОВЫЕ ПЕРЕМЕННЫЕ — ТЁМНАЯ ТЕМА
+========================================== */
+[data-theme="dark"] {
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --bg-page: #0f172a;
+    --bg-card: #1e293b;
+    --bg-summary: #334155;
+    --bg-input: #0f172a;
+    --bg-table-head: #1e3a5f;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-label: #cbd5e1;
+    --border-input: #475569;
+    --border-table: #475569;
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --toggle-bg: #1e293b;
+    --toggle-border: #475569;
+    --toggle-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}

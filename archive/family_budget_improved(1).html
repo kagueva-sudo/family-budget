@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор семейного бюджета (улучшённая версия)</title>
+
+<style>
+/* ==========================================
+   ОБЩИЕ НАСТРОЙКИ
+========================================== */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+/* ==========================================
+   СВЕТЛАЯ ТЕМА (по умолчанию)
+========================================== */
+:root{
+    --bg-page:#f4f6f9;
+    --bg-card:#ffffff;
+    --bg-results:#f8f9fa;
+    --bg-input:#ffffff;
+    --text-primary:#2c3e50;
+    --text-label:#555555;
+    --border-input:#cccccc;
+    --shadow-card:0 5px 20px rgba(0,0,0,0.1);
+    --btn-calc-bg:#27ae60;
+    --btn-calc-hover:#219150;
+    --color-positive:#27ae60;
+    --color-negative:#e74c3c;
+    --toggle-bg:#ffffff;
+    --toggle-border:#dddddd;
+    --toggle-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+/* ==========================================
+   ТЁМНАЯ ТЕМА
+========================================== */
+[data-theme="dark"]{
+    --bg-page:#1a1d23;
+    --bg-card:#252830;
+    --bg-results:#1e2128;
+    --bg-input:#2d3139;
+    --text-primary:#ecf0f1;
+    --text-label:#95a5a6;
+    --border-input:#4a5568;
+    --shadow-card:0 5px 20px rgba(0,0,0,0.4);
+    --btn-calc-bg:#2ecc71;
+    --btn-calc-hover:#27ae60;
+    --color-positive:#2ecc71;
+    --color-negative:#e74c3c;
+    --toggle-bg:#2d3139;
+    --toggle-border:#4a5568;
+    --toggle-shadow:0 4px 15px rgba(0,0,0,0.5);
+}
+
+body{
+    background:var(--bg-page);
+    padding:30px;
+    color:var(--text-primary);
+    transition:background 0.3s, color 0.3s;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:var(--bg-card);
+    border-radius:15px;
+    padding:30px;
+    box-shadow:var(--shadow-card);
+    transition:background 0.3s, box-shadow 0.3s;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.input-group{
+    display:flex;
+    flex-direction:column;
+}
+
+label{
+    margin-bottom:5px;
+    font-weight:bold;
+    color:var(--text-label);
+}
+
+input{
+    padding:10px;
+    border:1px solid var(--border-input);
+    border-radius:8px;
+    background:var(--bg-input);
+    color:var(--text-primary);
+    transition:background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+/* Кнопка расчёта (отдельный класс, чтобы не затронуть переключатель темы) */
+button.btn-calculate{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:var(--btn-calc-bg);
+    color:#ffffff;
+    cursor:pointer;
+    margin-top:20px;
+    font-size:16px;
+    transition:background 0.3s;
+}
+
+button.btn-calculate:hover{
+    background:var(--btn-calc-hover);
+}
+
+.results{
+    margin-top:25px;
+    padding:20px;
+    background:var(--bg-results);
+    border-radius:10px;
+    transition:background 0.3s;
+}
+
+.result-row{
+    display:flex;
+    justify-content:space-between;
+    margin:10px 0;
+}
+
+.balance-positive{
+    color:var(--color-positive);
+    font-weight:bold;
+}
+
+.balance-negative{
+    color:var(--color-negative);
+    font-weight:bold;
+}
+
+/* ==========================================
+   ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ — правый нижний угол
+========================================== */
+.theme-toggle{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    border:2px solid var(--toggle-border);
+    background:var(--toggle-bg);
+    box-shadow:var(--toggle-shadow);
+    cursor:pointer;
+    font-size:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background 0.3s, border-color 0.3s, transform 0.2s;
+    z-index:1000;
+}
+
+.theme-toggle:hover{
+    transform:scale(1.08);
+}
+
+.theme-toggle:focus{
+    outline:2px solid var(--btn-calc-bg);
+    outline-offset:3px;
+}
+
+@media(max-width:700px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .theme-toggle{
+        right:16px;
+        bottom:16px;
+        width:48px;
+        height:48px;
+        font-size:20px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>💰 Калькулятор семейного бюджета</h1>
+
+    <!-- ==================================
+         ПОЛЯ ВВОДА: доходы и расходы
+    =================================== -->
+    <div class="grid">
+
+        <div class="input-group">
+            <label>Зарплата 1</label>
+            <input type="number" id="salary1">
+        </div>
+
+        <div class="input-group">
+            <label>Зарплата 2</label>
+            <input type="number" id="salary2">
+        </div>
+
+        <div class="input-group">
+            <label>Дополнительный доход</label>
+            <input type="number" id="extraIncome">
+        </div>
+
+        <div class="input-group">
+            <label>Пассивный доход</label>
+            <input type="number" id="passiveIncome">
+        </div>
+
+        <div class="input-group">
+            <label>Жильё</label>
+            <input type="number" id="housing">
+        </div>
+
+        <div class="input-group">
+            <label>Продукты</label>
+            <input type="number" id="food">
+        </div>
+
+        <div class="input-group">
+            <label>Транспорт</label>
+            <input type="number" id="transport">
+        </div>
+
+        <div class="input-group">
+            <label>Коммунальные</label>
+            <input type="number" id="utilities">
+        </div>
+
+        <div class="input-group">
+            <label>Кредиты</label>
+            <input type="number" id="loans">
+        </div>
+
+        <div class="input-group">
+            <label>Развлечения</label>
+            <input type="number" id="fun">
+        </div>
+
+        <div class="input-group">
+            <label>Образование</label>
+            <input type="number" id="education">
+        </div>
+
+        <div class="input-group">
+            <label>Прочие расходы</label>
+            <input type="number" id="other">
+        </div>
+
+    </div>
+
+    <!-- КНОПКА РАСЧЁТА БЮДЖЕТА -->
+    <button class="btn-calculate" onclick="calculateBudget()">
+        Рассчитать бюджет
+    </button>
+
+    <!-- ==================================
+         БЛОК РЕЗУЛЬТАТОВ
+    =================================== -->
+    <div class="results">
+        <div class="result-row">
+            <span>Общий доход:</span>
+            <span id="totalIncome">0 ₽</span>
+        </div>
+        <div class="result-row">
+            <span>Общие расходы:</span>
+            <span id="totalExpense">0 ₽</span>
+        </div>
+        <div class="result-row">
+            <span>Остаток:</span>
+            <span id="balance">0 ₽</span>
+        </div>
+        <div class="result-row">
+            <span>Накопления:</span>
+            <span id="savingsPercent">0%</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==================================
+     ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ (светлая / тёмная)
+     Кнопка закреплена в правом нижнем углу экрана.
+     🌙 — включить тёмную тему, ☀️ — вернуть светлую.
+=================================== -->
+<button
+    id="themeToggle"
+    class="theme-toggle"
+    type="button"
+    onclick="toggleTheme()"
+    aria-label="Переключить тему оформления"
+    title="Включить тёмную тему">
+    🌙
+</button>
+
+<script>
+
+/* =====================================================
+   ПЕРЕКЛЮЧЕНИЕ ТЕМЫ
+   Выбор пользователя сохраняется в localStorage.
+===================================================== */
+const THEME_STORAGE_KEY = "budget-theme";
+
+function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+
+    const toggleBtn = document.getElementById("themeToggle");
+    if(!toggleBtn) return;
+
+    if(theme === "dark"){
+        toggleBtn.textContent = "☀️";
+        toggleBtn.title = "Включить светлую тему";
+    }else{
+        toggleBtn.textContent = "🌙";
+        toggleBtn.title = "Включить тёмную тему";
+    }
+}
+
+function toggleTheme(){
+    const currentTheme =
+        document.documentElement.getAttribute("data-theme") || "light";
+    const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+    applyTheme(newTheme);
+    localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+}
+
+/* Восстановить тему при загрузке страницы */
+(function initTheme(){
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+    if(savedTheme === "dark" || savedTheme === "light"){
+        applyTheme(savedTheme);
+    }else{
+        applyTheme("light");
+    }
+})();
+
+/* =====================================================
+   РАСЧЁТ БЮДЖЕТА
+===================================================== */
+function formatMoney(value){
+    return Math.round(value).toLocaleString("ru-RU") + " ₽";
+}
+
+function getValue(id){
+    const element = document.getElementById(id);
+    if(!element){
+        return 0;
+    }
+    return parseFloat(element.value) || 0;
+}
+
+function calculateBudget(){
+
+    const incomeIds = [
+        "salary1",
+        "salary2",
+        "extraIncome",
+        "passiveIncome"
+    ];
+
+    const expenseIds = [
+        "housing",
+        "food",
+        "transport",
+        "utilities",
+        "loans",
+        "fun",
+        "education",
+        "other"
+    ];
+
+    const totalIncome = incomeIds.reduce(
+        (sum,id) => sum + getValue(id),
+        0
+    );
+
+    const totalExpense = expenseIds.reduce(
+        (sum,id) => sum + getValue(id),
+        0
+    );
+
+    const balance = totalIncome - totalExpense;
+
+    let savingsPercent = 0;
+
+    if(totalIncome > 0 && balance > 0){
+        savingsPercent = (balance / totalIncome) * 100;
+    }
+
+    document.getElementById("totalIncome").textContent =
+        formatMoney(totalIncome);
+
+    document.getElementById("totalExpense").textContent =
+        formatMoney(totalExpense);
+
+    const balanceElement =
+        document.getElementById("balance");
+
+    balanceElement.textContent =
+        formatMoney(balance);
+
+    balanceElement.className =
+        balance >= 0
+        ? "balance-positive"
+        : "balance-negative";
+
+    document.getElementById("savingsPercent").textContent =
+        savingsPercent.toFixed(1) + "%";
+}
+
+</script>
+
+</body>
+</html>

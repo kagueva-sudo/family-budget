@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профессиональный калькулятор семейного бюджета PRO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+/* ==========================================
+   СВЕТЛАЯ ТЕМА (по умолчанию)
+========================================== */
+:root{
+    --primary:#2563eb;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --bg-page:#f4f7fb;
+    --bg-card:#ffffff;
+    --bg-summary:#f8fafc;
+    --bg-input:#ffffff;
+    --bg-table-head:#eff6ff;
+    --text-primary:#1e293b;
+    --text-secondary:#64748b;
+    --text-label:#334155;
+    --border-input:#dbe4ee;
+    --border-table:#e2e8f0;
+    --shadow-card:0 10px 30px rgba(0,0,0,0.08);
+    --toggle-bg:#ffffff;
+    --toggle-border:#cbd5e1;
+    --toggle-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+/* ==========================================
+   ТЁМНАЯ ТЕМА
+========================================== */
+[data-theme="dark"]{
+    --primary:#3b82f6;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --bg-page:#0f172a;
+    --bg-card:#1e293b;
+    --bg-summary:#334155;
+    --bg-input:#0f172a;
+    --bg-table-head:#1e3a5f;
+    --text-primary:#f1f5f9;
+    --text-secondary:#94a3b8;
+    --text-label:#cbd5e1;
+    --border-input:#475569;
+    --border-table:#475569;
+    --shadow-card:0 10px 30px rgba(0,0,0,0.35);
+    --toggle-bg:#1e293b;
+    --toggle-border:#475569;
+    --toggle-shadow:0 4px 15px rgba(0,0,0,0.5);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+
+body{
+    background:var(--bg-page);
+    padding:30px;
+    color:var(--text-primary);
+    transition:background 0.3s, color 0.3s;
+}
+
+.container{max-width:1200px;margin:auto}
+
+.card{
+    background:var(--bg-card);
+    border-radius:20px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:var(--shadow-card);
+    transition:background 0.3s, box-shadow 0.3s;
+}
+
+.header{text-align:center;margin-bottom:30px}
+
+.header p{color:var(--text-secondary)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+
+.input-group{display:flex;flex-direction:column}
+
+label{
+    margin-bottom:5px;
+    font-weight:600;
+    color:var(--text-label);
+}
+
+input{
+    padding:12px;
+    border:1px solid var(--border-input);
+    border-radius:10px;
+    background:var(--bg-input);
+    color:var(--text-primary);
+    transition:background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.buttons{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Кнопки действий (не переключатель темы) */
+button.action-btn{
+    border:none;
+    padding:14px 20px;
+    border-radius:12px;
+    cursor:pointer;
+    color:#ffffff;
+    font-weight:600;
+}
+
+.calculate{background:var(--primary)}
+.excel{background:#15803d}
+.pdf{background:#dc2626}
+
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+
+.summary-card{
+    background:var(--bg-summary);
+    border-radius:15px;
+    padding:20px;
+    transition:background 0.3s;
+}
+
+.summary-value{font-size:28px;font-weight:700;margin-top:10px}
+
+.positive{color:var(--success)}
+.negative{color:var(--danger)}
+
+table{width:100%;border-collapse:collapse;margin-top:20px}
+
+th,td{
+    border:1px solid var(--border-table);
+    padding:10px;
+    text-align:center;
+    color:var(--text-primary);
+}
+
+th{background:var(--bg-table-head)}
+
+canvas{max-height:450px}
+
+/* ==========================================
+   ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ — правый нижний угол
+========================================== */
+.theme-toggle{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    border:2px solid var(--toggle-border);
+    background:var(--toggle-bg);
+    box-shadow:var(--toggle-shadow);
+    cursor:pointer;
+    font-size:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background 0.3s, border-color 0.3s, transform 0.2s;
+    z-index:1000;
+}
+
+.theme-toggle:hover{transform:scale(1.08)}
+
+.theme-toggle:focus{
+    outline:2px solid var(--primary);
+    outline-offset:3px;
+}
+
+@media(max-width:768px){
+    body{padding:15px}
+    .buttons{flex-direction:column}
+    button.action-btn{width:100%}
+    .theme-toggle{
+        right:16px;
+        bottom:16px;
+        width:48px;
+        height:48px;
+        font-size:20px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ==================================
+     ШАПКА САЙТА
+=================================== -->
+<div class="header">
+<h1>💳 Семейный бюджет PRO</h1>
+<p>Планирование финансов и прогноз накоплений</p>
+</div>
+
+<!-- ==================================
+     БЛОК ДОХОДОВ
+=================================== -->
+<div class="card">
+<h2>Доходы</h2><br>
+<div class="grid">
+<div class="input-group"><label>Зарплата №1</label><input type="number" id="salary1"></div>
+<div class="input-group"><label>Зарплата №2</label><input type="number" id="salary2"></div>
+<div class="input-group"><label>Дополнительный доход</label><input type="number" id="extra"></div>
+<div class="input-group"><label>Пассивный доход</label><input type="number" id="passive"></div>
+</div>
+</div>
+
+<!-- ==================================
+     БЛОК РАСХОДОВ
+=================================== -->
+<div class="card">
+<h2>Расходы</h2><br>
+<div class="grid">
+<div class="input-group"><label>Жильё</label><input type="number" id="housing"></div>
+<div class="input-group"><label>Продукты</label><input type="number" id="food"></div>
+<div class="input-group"><label>Транспорт</label><input type="number" id="transport"></div>
+<div class="input-group"><label>Коммунальные</label><input type="number" id="utilities"></div>
+<div class="input-group"><label>Кредиты</label><input type="number" id="loans"></div>
+<div class="input-group"><label>Развлечения</label><input type="number" id="fun"></div>
+<div class="input-group"><label>Образование</label><input type="number" id="education"></div>
+<div class="input-group"><label>Прочее</label><input type="number" id="other"></div>
+</div>
+</div>
+
+<!-- ==================================
+     КНОПКИ: расчёт и экспорт
+=================================== -->
+<div class="card">
+<div class="buttons">
+<button class="action-btn calculate" onclick="calculateBudget()">Рассчитать бюджет</button>
+<button class="action-btn excel" onclick="exportCSV()">Экспорт CSV</button>
+<button class="action-btn pdf" onclick="exportPDF()">Экспорт PDF</button>
+</div>
+</div>
+
+<!-- ==================================
+     ИТОГОВЫЕ ПОКАЗАТЕЛИ
+=================================== -->
+<div class="card">
+<div class="summary">
+<div class="summary-card"><div>Общий доход</div><div id="incomeResult" class="summary-value positive">0 ₽</div></div>
+<div class="summary-card"><div>Общие расходы</div><div id="expenseResult" class="summary-value negative">0 ₽</div></div>
+<div class="summary-card"><div>Остаток</div><div id="balanceResult" class="summary-value">0 ₽</div></div>
+<div class="summary-card"><div>Накопления за год</div><div id="yearSavings" class="summary-value positive">0 ₽</div></div>
+</div>
+</div>
+
+<!-- ==================================
+     ДИАГРАММА РАСХОДОВ
+=================================== -->
+<div class="card">
+<h2>Структура расходов</h2><br>
+<canvas id="expenseChart"></canvas>
+</div>
+
+<!-- ==================================
+     ТАБЛИЦА ПРОГНОЗА НА 12 МЕСЯЦЕВ
+=================================== -->
+<div class="card">
+<h2>План накоплений на 12 месяцев</h2>
+<table id="forecastTable">
+<thead><tr><th>Месяц</th><th>Накопления</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- ==================================
+     ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ (светлая / тёмная)
+     Кнопка закреплена в правом нижнем углу экрана.
+     🌙 — включить тёмную тему, ☀️ — вернуть светлую.
+=================================== -->
+<button
+    id="themeToggle"
+    class="theme-toggle"
+    type="button"
+    onclick="toggleTheme()"
+    aria-label="Переключить тему оформления"
+    title="Включить тёмную тему">
+    🌙
+</button>
+
+<script>
+
+/* =====================================================
+   ПЕРЕКЛЮЧЕНИЕ ТЕМЫ
+   Выбор сохраняется в localStorage браузера.
+===================================================== */
+const THEME_STORAGE_KEY = "budget-pro-theme";
+
+function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+
+    const toggleBtn = document.getElementById("themeToggle");
+    if(!toggleBtn) return;
+
+    if(theme === "dark"){
+        toggleBtn.textContent = "☀️";
+        toggleBtn.title = "Включить светлую тему";
+    }else{
+        toggleBtn.textContent = "🌙";
+        toggleBtn.title = "Включить тёмную тему";
+    }
+
+    /* Перерисовать график с цветами под новую тему */
+    if(typeof calculateBudget === "function"){
+        calculateBudget();
+    }
+}
+
+function toggleTheme(){
+    const currentTheme =
+        document.documentElement.getAttribute("data-theme") || "light";
+    const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+    applyTheme(newTheme);
+    localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+}
+
+(function initTheme(){
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+    if(savedTheme === "dark" || savedTheme === "light"){
+        applyTheme(savedTheme);
+    }else{
+        applyTheme("light");
+    }
+})();
+
+/* =====================================================
+   КАЛЬКУЛЯТОР И ГРАФИКИ
+===================================================== */
+let chart;
+
+function formatMoney(value){
+    return Math.round(value).toLocaleString("ru-RU") + " ₽";
+}
+
+function getValue(id){
+    const el = document.getElementById(id);
+    if(!el) return 0;
+    return Number(el.value || 0);
+}
+
+const fields = document.querySelectorAll("input");
+
+fields.forEach(field=>{
+    field.addEventListener("input",()=>{
+        localStorage.setItem(field.id, field.value);
+    });
+});
+
+window.addEventListener("load",()=>{
+    fields.forEach(field=>{
+        field.value = localStorage.getItem(field.id) || "";
+    });
+    calculateBudget();
+});
+
+function calculateBudget(){
+
+    const incomeIds = ["salary1","salary2","extra","passive"];
+    const expenseIds = ["housing","food","transport","utilities","loans","fun","education","other"];
+
+    const income = incomeIds.reduce((sum,id)=>sum+getValue(id),0);
+
+    const expenses = {
+        "Жильё": getValue("housing"),
+        "Продукты": getValue("food"),
+        "Транспорт": getValue("transport"),
+        "Коммунальные": getValue("utilities"),
+        "Кредиты": getValue("loans"),
+        "Развлечения": getValue("fun"),
+        "Образование": getValue("education"),
+        "Прочее": getValue("other")
+    };
+
+    const totalExpenses = expenseIds.reduce((sum,id)=>sum+getValue(id),0);
+    const balance = income - totalExpenses;
+    const yearly = balance * 12;
+
+    document.getElementById("incomeResult").textContent = formatMoney(income);
+    document.getElementById("expenseResult").textContent = formatMoney(totalExpenses);
+    document.getElementById("yearSavings").textContent = formatMoney(yearly);
+
+    const balanceEl = document.getElementById("balanceResult");
+    balanceEl.textContent = formatMoney(balance);
+    balanceEl.className = balance >= 0 ? "summary-value positive" : "summary-value negative";
+
+    drawChart(expenses);
+    buildForecast(balance);
+}
+
+function drawChart(data){
+    const ctx = document.getElementById("expenseChart");
+
+    if(chart){ chart.destroy(); }
+
+    /* Цвет подписей легенды зависит от текущей темы */
+    const isDark =
+        document.documentElement.getAttribute("data-theme") === "dark";
+    const legendColor = isDark ? "#f1f5f9" : "#334155";
+
+    chart = new Chart(ctx,{
+        type:"pie",
+        data:{
+            labels:Object.keys(data),
+            datasets:[{data:Object.values(data)}]
+        },
+        options:{
+            responsive:true,
+            plugins:{
+                legend:{
+                    position:"bottom",
+                    labels:{color:legendColor}
+                }
+            }
+        }
+    });
+}
+
+function buildForecast(monthlyBalance){
+    const body = document.querySelector("#forecastTable tbody");
+
+    let total = 0;
+    let rows = "";
+
+    for(let i=1;i<=12;i++){
+        total += monthlyBalance;
+        rows += `<tr><td>${i}</td><td>${formatMoney(total)}</td></tr>`;
+    }
+
+    body.innerHTML = rows;
+}
+
+function exportCSV(){
+    const income = document.getElementById("incomeResult").textContent;
+    const expenses = document.getElementById("expenseResult").textContent;
+    const balance = document.getElementById("balanceResult").textContent;
+
+    const csv = `Показатель;Значение\nДоход;${income}\nРасходы;${expenses}\nОстаток;${balance}`;
+
+    const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "family_budget.csv";
+    a.click();
+}
+
+async function exportPDF(){
+
+    if(!window.jspdf){
+        alert("Библиотека jsPDF не загружена.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.text("Family Budget Report",20,20);
+    doc.text("Income: " + document.getElementById("incomeResult").textContent,20,40);
+    doc.text("Expenses: " + document.getElementById("expenseResult").textContent,20,60);
+    doc.text("Balance: " + document.getElementById("balanceResult").textContent,20,80);
+    doc.text("Year Forecast: " + document.getElementById("yearSavings").textContent,20,100);
+
+    doc.save("family_budget.pdf");
+}
+</script>
+</body>
+</html>
