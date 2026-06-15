@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Семейный бюджет — простой калькулятор для планирования доходов, расходов и накоплений.">
+    <title>Семейный бюджет — планируйте финансы вместе</title>
+
+    <!-- Общие стили проекта -->
+    <link rel="stylesheet" href="assets/css/variables.css">
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body class="landing-page">
+
+    <!-- ==================================
+         ШАПКА С НАВИГАЦИЕЙ
+    =================================== -->
+    <header class="site-header">
+        <div class="container">
+            <a href="index.html" class="logo">💳 Семейный бюджет</a>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="calculator.html" class="nav-link nav-link--primary">Калькулятор</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ==================================
+             ПРИВЕТСТВЕННЫЙ БЛОК (HERO)
+        =================================== -->
+        <section class="hero">
+            <span class="hero-badge">Бесплатно · Без регистрации</span>
+            <h1>Добро пожаловать в ваш семейный бюджет</h1>
+            <p>
+                Простой и понятный инструмент для планирования доходов и расходов.
+                Считайте остаток, смотрите структуру трат и прогноз накоплений на год —
+                всё в одном месте.
+            </p>
+            <div class="hero-actions">
+                <a href="calculator.html" class="btn btn-primary">Начать планирование</a>
+                <a href="#features" class="btn btn-outline">Узнать возможности</a>
+            </div>
+        </section>
+
+        <!-- ==================================
+             БЛОК ВОЗМОЖНОСТЕЙ САЙТА
+        =================================== -->
+        <section id="features" class="features">
+            <h2>Что умеет калькулятор</h2>
+            <div class="features-grid">
+
+                <article class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Учёт доходов и расходов</h3>
+                    <p>Зарплаты, жильё, продукты, кредиты и другие статьи — введите суммы и сразу увидите баланс.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>Диаграмма расходов</h3>
+                    <p>Наглядная круговая диаграмма покажет, на что уходит большая часть семейного бюджета.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">🗓️</div>
+                    <h3>Прогноз на 12 месяцев</h3>
+                    <p>Таблица накоплений поможет понять, сколько можно отложить за год при текущем режиме трат.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>Экспорт и автосохранение</h3>
+                    <p>Данные сохраняются в браузере. Отчёт можно выгрузить в CSV или PDF одним кликом.</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ==================================
+             КАК ПОЛЬЗОВАТЬСЯ САЙТОМ
+        =================================== -->
+        <section class="steps">
+            <h2>Как это работает</h2>
+            <ol class="steps-list">
+                <li>
+                    <span class="step-number">1</span>
+                    <span>Откройте калькулятор и введите ежемесячные доходы семьи.</span>
+                </li>
+                <li>
+                    <span class="step-number">2</span>
+                    <span>Заполните основные статьи расходов: жильё, еда, транспорт и другие.</span>
+                </li>
+                <li>
+                    <span class="step-number">3</span>
+                    <span>Нажмите «Рассчитать» — получите остаток, график и план накоплений.</span>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ==================================
+             ПРИЗЫВ ПЕРЕЙТИ К КАЛЬКУЛЯТОРУ
+        =================================== -->
+        <section class="cta-block">
+            <h2>Готовы взять финансы под контроль?</h2>
+            <p>Откройте калькулятор и составьте свой первый семейный бюджет за пару минут.</p>
+            <a href="calculator.html" class="btn btn-primary">Перейти к калькулятору</a>
+        </section>
+
+    </main>
+
+    <!-- ==================================
+         ПОДВАЛ САЙТА
+    =================================== -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>Семейный бюджет · Учебный проект · Данные хранятся только в вашем браузере</p>
+        </div>
+    </footer>
+
+    <!-- ==================================
+         ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ (светлая / тёмная)
+         Кнопка закреплена в правом нижнем углу экрана.
+    =================================== -->
+    <button
+        id="themeToggle"
+        class="theme-toggle"
+        type="button"
+        onclick="toggleTheme()"
+        aria-label="Переключить тему оформления"
+        title="Включить тёмную тему">
+        🌙
+    </button>
+
+    <script src="assets/js/theme.js"></script>
+</body>
+</html>
